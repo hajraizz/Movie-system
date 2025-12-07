@@ -2,6 +2,9 @@
 #include<string>
 #include"Manager.h"
 #include "Movies.h"
+#include <windows.h>
+#include <mmsystem.h>
+#pragma comment(lib, "Winmm.lib")
 using namespace std;
 #define RED     "\033[31m"
 #define GREEN   "\033[32m"
@@ -173,20 +176,22 @@ void handleMenu(MovieManager& mgr) {
     }
 }
 int main() {
-        cout << "╔════════════════════════════════════════╗\n";
-        cout << "║              WELCOME TO HAMS           ║\n";
-        cout << "╚════════════════════════════════════════╝\n";
-        cout << "Hajira & Ayna's Movie Space ";
+    PlaySound(TEXT("intro.wav"), NULL, SND_FILENAME | SND_ASYNC);
+
+        cout << BLUE"╔════════════════════════════════════════╗\n";
+        cout << BLUE "║              WELCOME TO HAMS           ║\n";
+        cout << BLUE "╚════════════════════════════════════════╝\n";
+        cout << CYAN "Hajira & Ayna's Movie Space ";
 
         MovieManager mgr(5000);
 
-        cout << "\nLoading Movies...\n";
+        cout << GREEN "\nLoading Movies...\n";
         if (!mgr.loadMoviesFromFile("movie_metadata.csv", 500)) {
-            cout << "\nError: Database not loaded!\n";
+            cout << RED"\nError: Database not loaded!\n";
             
         }
         else {
-            cout << "Loaded " << mgr.movieCount << " movies.\n";
+            cout << RED "Loaded " << mgr.movieCount << " movies.\n";
 
             bool running = true;
             while (running) {
@@ -199,13 +204,13 @@ int main() {
                     if (!mgr.isUserLoggedIn()) break;
                 }
 
-                cout << "\nDo you want to return to login menu? (y/n): ";
+                cout << GREEN "\nDo you want to return to login menu? (y/n): ";
                 char ch;
                 cin >> ch;
                 cin.ignore();
                 if (ch != 'y' && ch != 'Y') running = false;
             }
-            cout << "\nGoodbye!\n";
+            cout << "\nGoodbye! :) hams WILL MISS YOU\n";
         }
         return 0;
 
