@@ -3,16 +3,23 @@
 #include"Manager.h"
 #include "Movies.h"
 using namespace std;
+#define RED     "\033[31m"
+#define GREEN   "\033[32m"
+#define YELLOW  "\033[33m"
+#define BLUE    "\033[34m"
+#define MAGENTA "\033[35m"
+#define CYAN    "\033[36m"
+#define RESET   "\033[0m"
 
 
 void showAuthMenu() {
-    cout << "\n╔════════════════════════════════════════╗\n";
-    cout << "║   lOGIN or SIGNUP TIME     ║\n";
-    cout << "╚════════════════════════════════════════╝\n";
-    cout << "  1. Login\n";
-    cout << "  2. Register\n";
-    cout << "  0. Exit\n";
-    cout << "════════════════════════════════════════\n";
+    cout << RED"\n╔════════════════════════════════════════╗\n";
+    cout << YELLOW"║   lOGIN or SIGNUP TIME     ║\n";
+    cout << RED"╚════════════════════════════════════════╝\n";
+    cout << RED"  1. Login\n";
+    cout << RED"  2. Register\n";
+    cout << RED"  0. Exit\n";
+    cout << RED"════════════════════════════════════════\n";
 }
 void clearInput() {
     cin.clear();
@@ -66,18 +73,23 @@ bool usercheck(MovieManager& mgr) {
     }
 }
 void showMainMenu(const string& user) {
-    cout << "\n╔════════════════════════════════════════╗\n";
-    cout <<   "║               HAMS - MENU              ║\n";
-    cout <<   "╚════════════════════════════════════════╝\n";
-    cout << "  [User: " << user << "]\n\n";
-    cout << "  1.  Search Movie\n";
-    cout << "  2.  Display Movie Details\n";
-    cout << "  3.  Get Recommendations\n";
-    cout << "  4.  View My History\n";
-    cout << "  5.  Clear My History\n";
-    cout << "  6.  Logout\n";
-    cout << "  0.  Exit\n";
-    cout << "════════════════════════════════════════\n";
+    cout << MAGENTA "\n╔════════════════════════════════════════╗\n";
+    cout << MAGENTA"║               "; 
+    cout << YELLOW  "HAMS - MENU              ║\n";
+    cout << MAGENTA"╚════════════════════════════════════════╝\n" RESET;
+    cout << CYAN "  [User: " << user << "]\n\n" RESET;
+    cout << GREEN "  1.  Search Movie\n";
+    cout << GREEN "  2.  Display Movie Details\n";
+    cout << GREEN "  3.  Get Recommendations\n";
+    cout << GREEN "  4.  View My History\n";
+    cout << GREEN "  5.  Clear My History\n";
+    cout << GREEN "  6.  Search Actor\n";
+    cout << GREEN "  7.  Search Genre\n";
+    cout << GREEN "  8.  Display All Movies\n";
+    cout << GREEN "  9.  Logout\n";
+    cout << GREEN "  0.  Exit\n" RESET;
+    cout << YELLOW "════════════════════════════════════════\n" RESET;
+    
 }
 
 
@@ -96,7 +108,7 @@ void handleMenu(MovieManager& mgr) {
         }
         clearInput();
 
-        string title;
+        string title, name;
         int n;
 
         switch (choice) {
@@ -122,24 +134,30 @@ void handleMenu(MovieManager& mgr) {
             break;
 
         case 4:
-            if (mgr.isUserLoggedIn()) {
-                mgr.displayUserHistory();
-            }
-            else {
-                cout << "\nLogin required!\n";
-            }
+            mgr.displayUserHistory();
             break;
 
         case 5:
-            if (mgr.isUserLoggedIn()) {
-                mgr.clearUserHistory();
-            }
-            else {
-                cout << "\nLogin required!\n";
-            }
+            mgr.clearUserHistory();
             break;
 
         case 6:
+            cout << "\nActor name: ";
+            getline(cin, name);
+            mgr.searchActor(name);
+            break;
+
+        case 7:
+            cout << "\nGenre name: ";
+            getline(cin, name);
+            mgr.searchGenre(name);
+            break;
+
+        case 8:
+            mgr.displayAllMovies();
+            break;
+
+        case 9:
             mgr.logoutUser();
             return;
 
@@ -160,10 +178,10 @@ int main() {
         cout << "╚════════════════════════════════════════╝\n";
         cout << "Hajira & Ayna's Movie Space ";
 
-        MovieManager mgr(500);
+        MovieManager mgr(5000);
 
         cout << "\nLoading Movies...\n";
-        if (!mgr.loadMoviesFromFile("movie_metadata.csv", 5000)) {
+        if (!mgr.loadMoviesFromFile("movie_metadata.csv", 500)) {
             cout << "\nError: Database not loaded!\n";
             
         }

@@ -259,7 +259,7 @@ public:
         }
     }
 
-    // Add these methods to your MovieManager class (public section):
+    
 
 // Get current movie count
     int getMovieCount() const {
