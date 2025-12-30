@@ -53,12 +53,15 @@ Priority-based traversal for weighted paths
 
 Modular and extendable design
 
-# Structure
+##  Project Structure
 
-/Movie-Management-System
-│
+Movie-Management-System/
+├── src/
+│   └── dataset.csv
+│   └── netflix-sound.wav
+├── report/
+│   └── Movie_Management_System_Report.pdf
 ├── main.cpp
-├── manager.h
 ├── Userdata.h
 ├── MovieAVL.h
 ├── Hashtable.h
@@ -66,5 +69,6 @@ Modular and extendable design
 ├── linkedlist.h
 ├── dataFiltering.h
 ├── Movies.h
-├── dataset.txt
-└── README.md
+├── README.md
+
+
