@@ -1,0 +1,350 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{url}
+\usepackage{cite}
+\usepackage{svg}
+\usepackage{stfloats}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{H.A.M.S\\
+{}
+\title {H.A.M.S(Hajira Ayna Management System)}
+\thanks{Course: Data Structures - Fall 2025}
+}
+
+\author{
+\IEEEauthorblockN{ Ayna Khan}
+\IEEEauthorblockA{\textit{Artificial Intelligence} \\
+\textit{FAST NUCES}\\
+Islamabad, Pakistan \\
+aynakan297@gmail.com}
+\and
+\IEEEauthorblockN{ Hajira Gul}
+\IEEEauthorblockA{\textit{Artificial Intelligence} \\
+\textit{FAST NUCES}\\
+Islamabad, Pakistan \\
+gulhajira73@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+This semester project of Data Structure is a Movies Manager System using C++. This system uses AVL (for lookup), LinkedLists, Hashing (actors and genre indexing), and Graphs with Dijkstra's Algorithm (for recommendations) as main data structures. The system uses a 5000 IMDB Movie set and then provides functionalities to user and admin/ or it lets the user log in and view their history of searching  movies. Hash tables index actors and genres for quick access, while an AVL tree serves as the main storage for effective lookup. In order to facilitate recommendation and shortest-path discovery, a graph is built to depict relationships between movies based on shared attributes. The results demonstrate efficient searching, structured storage, and graph-based traversal for movie similarity analysis.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Data Structures, Movie Manager, AVL Tree, Hash Table, Graph Traversal, IMDb Dataset, C++ 
+\end{IEEEkeywords}
+
+\section{Introduction}
+This project 'Movie Manager System' is similar to the modern streaming services like Netflix, Amazon Prime, Disney+ etc. The prime features of 
+this system are:
+\begin{itemize}
+\item fast movie retrieval by title, actor, or genre
+\item discovering relationships between movies based on shared attributes 
+\item generating ranked recommendations using graph-theoretic principles.
+\item shortest path analysis between two movies
+\item actor and coactors relationship analysis
+\end{itemize}
+By combining different data structures such as AVL trees, hash tables, and weighted graphs, an efficient system is designed that processes about 5000 movies from the IMDB dataset.
+
+
+\section{Methodology}
+
+\subsection{Data Structures Selection}
+
+\subsubsection{AVL Tree}
+First movies are inserted based on their titles in the AVL tree, which serves as an important storage for quick search. \textbf{Justification:} AVL trees maintain perfect balance through rotations, guaranteeing O(log n) worst-case search time compared to regular binary search trees which can degrade to O(n) in worst cases. This is critical for alphabetical movie title searches where users expect instant results.
+
+Algorithm \ref{alg:avl_insert} shows the AVL insertion process with automatic balancing.
+
+\begin{algorithm}
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Root node $r$, new movie node $m$}
+\KwOut{Balanced root node}
+
+\If{$r = \text{null}$}{
+    \Return $m$\;
+}
+
+\eIf{$m.\text{title} < r.\text{title}$}{
+    $r.\text{left} \gets \text{insertAVL}(r.\text{left}, m)$\;
+}{
+    $r.\text{right} \gets \text{insertAVL}(r.\text{right}, m)$\;
+}
+
+$r.\text{height} \gets 1 + \max(\text{height}(r.\text{left}), \text{height}(r.\text{right}))$\;
+$balance \gets \text{getBalance}(r)$\;
+
+\tcp{Left-Left Case}
+\If{$balance > 1$ \textbf{and} $m.\text{title} < r.\text{left}.\text{title}$}{
+    \Return \text{rightRotate}($r$)\;
+}
+
+\tcp{Right-Right Case}
+\If{$balance < -1$ \textbf{and} $m.\text{title} > r.\text{right}.\text{title}$}{
+    \Return \text{leftRotate}($r$)\;
+}
+
+\tcp{Left-Right Case}
+\If{$balance > 1$ \textbf{and} $m.\text{title} > r.\text{left}.\text{title}$}{
+    $r.\text{left} \gets \text{leftRotate}(r.\text{left})$\;
+    \Return \text{rightRotate}($r$)\;
+}
+
+\tcp{Right-Left Case}
+\If{$balance < -1$ \textbf{and} $m.\text{title} < r.\text{right}.\text{title}$}{
+    $r.\text{right} \gets \text{rightRotate}(r.\text{right})$\;
+    \Return \text{leftRotate}($r$)\;
+}
+
+\Return $r$\;
+\caption{AVL Tree Insertion with Balancing}
+\label{alg:avl_insert}
+\end{algorithm}
+
+\subsubsection{Hash Tables}
+Hash Tables are used for quick access of genres and actors. \textbf{Justification:} Hash tables provide O(1) average-case lookup time, which is necessary for queries like "Find all the movies with Tom Holland" or "Show all the movies with genre Sci-Fi" where users expect immediate results. Using prime-sized tables (1499 for actors, 499 for genres) minimizes collisions through better key distribution.
+
+The hash function is defined as:
+\begin{equation}
+h(k) = \left(\sum_{i=0}^{|k|-1} 31 \cdot h_{i-1} + k[i]\right) \bmod m
+\end{equation}
+where $k$ is the key string, $m$ is the table size, and the multiplier 31 ensures good distribution.
+
+\subsubsection{Weighted Graph}
+A weighted graph model is also implemented where the vertices are the movie nodes and the edge weights represent their similarity based on actor plus genres. The greater the similarity , the lower the weight. \textbf{Justification:} Graphs naturally model many-to-many relationships between movies, and using a logic where lower weight = higher similarity, allows Dijkstra's algorithm to find the most similar movies as shortest paths.
+
+The edge weight between movies $i$ and $j$ is calculated as:
+\begin{equation}
+w(i,j) = \frac{100}{\text{sharedActors}(i,j) + \text{sharedGenres}(i,j)}
+\end{equation}
+
+Algorithm \ref{alg:graph_build} describes the graph construction process.
+
+\begin{algorithm}
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{ActorHashTable $A$, GenreHashTable $G$, MovieArray $M$}
+\KwOut{Weighted graph $W$}
+
+\tcp{Phase 1: Connect by shared actors}
+\ForEach{bucket $b$ in $A$}{
+    \ForEach{actor $a$ in $b$}{
+        $movies \gets a.\text{getMovieList}()$\;
+        \If{$1 < |movies| \leq 30$}{
+            \ForEach{pair $(i,j)$ in $movies$}{
+                $W.\text{addEdge}(i, j, \text{sharedActors}=1, \text{sharedGenres}=0)$\;
+            }
+        }
+    }
+}
+
+\tcp{Phase 2: Connect by shared genres}
+\ForEach{bucket $b$ in $G$}{
+    \ForEach{genre $g$ in $b$}{
+        $movies \gets g.\text{getMovieList}()$\;
+        \If{$1 < |movies| \leq 80$}{
+            \ForEach{pair $(i,j)$ in $movies$}{
+                $W.\text{addEdge}(i, j, \text{sharedActors}=0, \text{sharedGenres}=1)$\;
+            }
+        }
+    }
+}
+\caption{Weighted Graph Construction}
+\label{alg:graph_build}
+\end{algorithm}
+
+\subsubsection{Dijkstra's Algorithm}
+Dijikstra's algorithm is implemented for recommendation ranking. {Justification:} Dijkstra's algorithm efficiently computes shortest paths from a source movie to all other movies in O($|E|$ log $|V|$) time, ranking recommendations by overall similarity strength. This is more efficient than computing pairwise similarities for all movies which would require O($n^2$) comparisons.
+
+Algorithm \ref{alg:dijkstra} shows the recommendation generation process.
+
+\begin{algorithm}
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Source movie $s$, number of recommendations $k$}
+\KwOut{Top $k$ recommended movies}
+
+Initialize priority queue $Q$\;
+\ForEach{movie $v$ in graph}{
+    $\text{distance}[v] \gets \infty$\;
+    $\text{visited}[v] \gets \text{false}$\;
+}
+$\text{distance}[s] \gets 0$\;
+$Q.\text{push}(s, 0)$\;
+
+\While{$Q$ not empty}{
+    $u \gets Q.\text{pop}()$\;
+    \If{$\text{visited}[u]$}{
+        \textbf{continue}\;
+    }
+    $\text{visited}[u] \gets \text{true}$\;
+    
+    \ForEach{edge $(u,v)$ with cost $c$}{
+        $\text{newDist} \gets \text{distance}[u] + c$\;
+        \If{$\neg\text{visited}[v]$ \textbf{and} $\text{newDist} < \text{distance}[v]$}{
+            $\text{distance}[v] \gets \text{newDist}$\;
+            $Q.\text{push}(v, \text{newDist})$\;
+        }
+    }
+}
+
+Sort reachable movies by distance (ascending)\;
+\Return top $k$ movies excluding source\;
+\caption{Dijkstra-based Movie Recommendations}
+\label{alg:dijkstra}
+\end{algorithm}
+
+\section{Results}
+
+\subsection{Dataset}
+
+The system was tested on the IMDB Movie Metadata dataset containing 5,043 movies. After removing 127 duplicates, 4,916 unique movies were indexed. The dataset spans movies from 1916 to 2016 across 20 genres.
+
+\subsection{Graph Statistics}
+
+The constructed graph contains:
+\begin{itemize}
+\item Nodes: 4,916 movies
+\item Edges: 37,448 connections (37,419 actor-based, 29 genre-based)
+\item Max connections: 75
+\item Genre Hash Table: 499 buckets
+\item Actor Hash Table: 1499 buckets
+\end{itemize}
+
+\subsection{Outputs}
+\begin{verbatim}
+══════════════════════════════════════════
+│              WELCOME TO HAMS           │
+══════════════════════════════════════════
+Hajira & Ayna's Movie Space
+Loading Movies...
+Successfully loaded 500 movies.
+Loaded 500 movies.
+
+══════════════════════════════════════════
+│   LOGIN or SIGNUP TIME                 │
+══════════════════════════════════════════
+  1. Login
+  2. Register
+  0. Exit
+══════════════════════════════════════════
+Choice: 1
+
+Username: Hajira
+Password: ****
+Login successful.
+
+══════════════════════════════════════════
+│               HAMS - MENU              │
+══════════════════════════════════════════
+  [User: Hajira]
+
+  1.  Search Movie
+  2.  Display Movie Details
+  3.  Get Recommendations
+  4.  View My History
+  5.  Clear My History
+  6.  Search Actor
+  7.  Search Genre
+  8.  Display All Movies
+  9.  Logout
+  0.  Exit
+══════════════════════════════════════════
+Choice: 3
+
+Movie title: Avatar
+How many? 4
+1. Man of Steel
+2. Men in Black 3
+3. X-Men: The Last Stand
+4. The Amazing Spider-Man 2
+\end{verbatim}
+
+The system successfully generated 4 movie recommendations for "Avatar" based on shared actors and genres through the Dijkstra-based graph traversal algorithm.
+
+\subsection{User History Tracking}
+
+The system maintains a complete history of user interactions with timestamps:
+
+\begin{verbatim}
+>>> HISTORY for Hajira <<<
+1. The Amazing Spider-Man 2
+   Action: recommended
+   Time:   Sun Dec  7 23:18:24 2025
+-------------------------------------------------
+2. X-Men: The Last Stand
+   Action: recommended
+   Time:   Sun Dec  7 23:18:24 2025
+-------------------------------------------------
+3. Men in Black 3
+   Action: recommended
+   Time:   Sun Dec  7 23:18:24 2025
+-------------------------------------------------
+4. Man of Steel
+   Action: recommended
+   Time:   Sun Dec  7 23:18:24 2025
+\end{verbatim}
+
+\subsection{Search by Actor}
+
+Actor-based search demonstrates O(1) hash table lookup performance:
+
+\begin{verbatim}
+Choice: 6
+Actor name: Daryl Sabara
+
+Actor: Daryl Sabara
+Movies: 1
+Movies of actor: Daryl Sabara
+John Carter
+\end{verbatim}
+
+\subsection{Search by Genre}
+
+Genre-based search retrieves all movies in a category efficiently:
+
+\begin{verbatim}
+Choice: 7
+Genre name: Romance
+
+Genre: Romance
+Movies of genre: Romance
+The Lovers -> Pearl Harbor -> Alexander -> 
+Final Fantasy: The Spirits Within -> Australia -> 
+Mr. & Mrs. Smith -> Speed 2: Cruise Control -> 
+The Island -> The Tourist -> Catwoman -> 
+The Flowers of War -> Transcendence -> The Saint -> 
+Nutty Professor II: The Klumps -> Deep Impact -> 
+Cold Mountain -> Conspiracy Theory
+\end{verbatim}
+
+The Romance genre contains 17 movies, demonstrating the system's ability to efficiently retrieve and display genre-specific collections.
+
+\section{Discussion}
+The project contains all the functionalities required. Beside these functionalities some extra features are also added, such as attractive colorful interface, music, as well as user login and sign up. The user can also access history of his activity on the system.
+
+\section{Conclusion}
+This paper explained an approach to implement a Movie Manager System successfully using data structures like AVL trees, hash tables, and weighted graphs with Dijkstra's algorithm. The system handles a dataset of over 5000 movies from IMDB with efficient functionalities. The results validate that all of the data structures are used properly for each functionality. The inverted-weight graph application helps in shortest path finding using Dijkstra's algorithm.
+
+\section*{Acknowledgment}
+Credit goes to the instructors for building such strong concepts. Muhammad Afaq Ahsan (24i-6561) also helped in the logic of making weighted graphs.
+
+% Uncomment the below lines when you include the references
+\bibliographystyle{unsrt}
+\bibliography{references}
+\cite{geeksforgeeks_dijkstra}
+\cite{wahab_labtasks}
+\cite{reddit_queries} 
+\cite{ai_tools}
+\end{document}
